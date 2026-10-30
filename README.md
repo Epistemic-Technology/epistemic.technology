@@ -17,8 +17,8 @@ The project is built with a microservices architecture:
 ```
 ┌────────────────┐     ┌─────────────────┐     ┌────────────────┐
 │                │     │                 │     │                │
-│  Static Site   │────▶│  Contact Form   │────▶│    SendGrid    │
-│    (Hugo)      │     │    Backend      │     │    Service     │
+│  Static Site   │────▶│  Contact Form   │────▶│    Mailgun     │
+│    (Hugo)      │     │    Backend      │     │  (or SendGrid) │
 │                │     │                 │     │                │
 └────────────────┘     └─────────────────┘     └────────────────┘
         │
@@ -53,7 +53,8 @@ The repository contains the following main components:
 ### Prerequisites
 
 - Docker and Docker Compose
-- SendGrid API key (for contact form and blog signup services)
+- Mailgun API key and domain (for the contact form; SendGrid is also supported via `EMAIL_PROVIDER=sendgrid`)
+- SendGrid API key (for the blog signup service)
 - OpenAI API key (for chatbot functionality)
 
 ### Environment Setup
@@ -62,11 +63,14 @@ Create a `.env` file in the root directory with the following variables:
 
 ```
 # Contact Form Backend
-SENDGRID_API_KEY=your-sendgrid-api-key
+EMAIL_PROVIDER=mailgun            # or "sendgrid"
+MAILGUN_API_KEY=your-mailgun-api-key
+MAILGUN_DOMAIN=mg.example.com
 CONTACT_EMAIL=recipient@example.com
 CONTACT_SENDER_EMAIL=sender@example.com
 
 # Blog Signup Service
+SENDGRID_API_KEY=your-sendgrid-api-key
 SENDGRID_FROM_EMAIL=blog@example.com
 SENDGRID_LIST_ID=your-sendgrid-list-id
 SITE_URL=https://your-site.com
@@ -80,13 +84,26 @@ HUGO_CONTENT_PATH=/app/site/content
 
 ### Running the Application
 
-The entire application can be run using Docker Compose:
+Docker Compose is used for running the whole stack locally:
 
 ```bash
-docker-compose up
+docker compose up
 ```
 
 This will build and start all services according to the configuration in `compose.yaml`. Once running, the website will be available at http://localhost:8080.
+
+### Deployment
+
+Production runs on [Railway](https://railway.com/) (project `epistemic.technology`). Each component is a separate Railway service built from its Dockerfile off the `production` branch:
+
+| Service           | Domain                                  |
+|-------------------|-----------------------------------------|
+| `site`            | https://epistemic.technology            |
+| `contact-backend` | https://contact.epistemic.technology    |
+| `blog-signup`     | https://subscription.epistemic.technology |
+| `chatbot-backend` | https://chatbot.epistemic.technology    |
+
+The `site` service receives the backend URLs as Docker build arguments (`HUGO_PARAMS_*` and `VITE_API_URL`) from its Railway variables.
 
 ### Development
 
