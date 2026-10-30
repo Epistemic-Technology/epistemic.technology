@@ -1,4 +1,4 @@
-FROM hugomods/hugo:base AS builder
+FROM hugomods/hugo:base-0.165.0 AS builder
 WORKDIR /app
 
 # Install Node.js and npm

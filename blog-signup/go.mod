@@ -1,11 +1,11 @@
 module github.com/Epistemic-Technology/epistemic.technology/blog-signup
 
-go 1.21
+go 1.26.0
 
 require (
-	github.com/mattn/go-sqlite3 v1.14.22
-	github.com/sendgrid/sendgrid-go v3.14.0+incompatible
-	golang.org/x/time v0.5.0
+	github.com/mattn/go-sqlite3 v1.14.52
+	github.com/sendgrid/sendgrid-go v3.16.1+incompatible
+	golang.org/x/time v0.16.0
 )
 
 require (

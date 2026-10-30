@@ -11,7 +11,7 @@ import (
 )
 
 type LLMClient struct {
-	client *openai.Client
+	client openai.Client
 }
 
 func NewLLMClient() (*LLMClient, error) {
@@ -31,13 +31,11 @@ func Chat(c *LLMClient, query string) (string, error) {
 	ctx := context.Background()
 
 	response, err := c.client.Chat.Completions.New(ctx, openai.ChatCompletionNewParams{
-		Messages: openai.F(
-			[]openai.ChatCompletionMessageParamUnion{
-				openai.UserMessage(query),
-				openai.SystemMessage(systemPrompt),
-			},
-		),
-		Model: openai.F(openai.ChatModelGPT4oMini),
+		Messages: []openai.ChatCompletionMessageParamUnion{
+			openai.UserMessage(query),
+			openai.SystemMessage(systemPrompt),
+		},
+		Model: openai.ChatModelGPT4oMini,
 	})
 	if err != nil {
 		return "", fmt.Errorf("failed to create chat completion: %w", err)

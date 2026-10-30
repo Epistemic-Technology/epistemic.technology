@@ -1,4 +1,4 @@
-FROM golang:1.24.1 AS builder
+FROM golang:1.26 AS builder
 
 # Install build dependencies
 RUN apt-get update && apt-get install -y sqlite3 libsqlite3-dev

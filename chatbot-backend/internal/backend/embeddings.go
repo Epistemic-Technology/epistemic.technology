@@ -14,7 +14,7 @@ type Embedding []float64
 
 // Client wraps the OpenAI client for embedding operations
 type EmbeddingClient struct {
-	client *openai.Client
+	client openai.Client
 }
 
 // NewEmbeddingClient creates a new embedding client using the OpenAI API key from environment
@@ -52,14 +52,12 @@ func CreateEmbeddings(c *EmbeddingClient, texts []string, userID int) ([]Embeddi
 	userIDStr := strconv.Itoa(userID)
 
 	embedding, err := c.client.Embeddings.New(ctx, openai.EmbeddingNewParams{
-		Input: openai.F(
-			openai.EmbeddingNewParamsInputUnion(
-				openai.EmbeddingNewParamsInputArrayOfStrings(texts),
-			),
-		),
-		Model:          openai.F(openai.EmbeddingModelTextEmbedding3Small),
-		EncodingFormat: openai.F(openai.EmbeddingNewParamsEncodingFormatFloat),
-		User:           openai.F(userIDStr),
+		Input: openai.EmbeddingNewParamsInputUnion{
+			OfArrayOfStrings: texts,
+		},
+		Model:          openai.EmbeddingModelTextEmbedding3Small,
+		EncodingFormat: openai.EmbeddingNewParamsEncodingFormatFloat,
+		User:           openai.String(userIDStr),
 	})
 	if err != nil {
 		return nil, fmt.Errorf("failed to create embeddings: %w", err)

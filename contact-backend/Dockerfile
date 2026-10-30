@@ -1,4 +1,4 @@
-FROM golang:latest AS builder
+FROM golang:1.26 AS builder
 WORKDIR /app
 COPY . .
 RUN CGO_ENABLED=0 GOOS=linux go build -a -ldflags '-extldflags "-static"' -o contact-backend .
