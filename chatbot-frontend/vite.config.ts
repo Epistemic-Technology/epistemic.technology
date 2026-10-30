@@ -3,6 +3,8 @@ import { defineConfig } from "vite";
 import solidPlugin from "vite-plugin-solid";
 
 export default defineConfig({
+  // The built app is served from /chatbot/ by the site's nginx container.
+  base: "/chatbot/",
   plugins: [solidPlugin(), tailwindcss()],
   server: {
     port: 3000,

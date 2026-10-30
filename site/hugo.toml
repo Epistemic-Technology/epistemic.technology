@@ -1,5 +1,6 @@
 baseURL = 'https://epistemic.technology'
-languageCode = 'en-us'
+locale = 'en-us'
+enableRobotsTXT = true
 title = 'Epistemic Technology'
 theme = 'ETBASIC'
 
