@@ -11,6 +11,28 @@ draft: false
 
 *Projects I've worked on within Epistemic Technology*
 
+### AI Use on Substack Study
+
+![Word Cloud from AI Use on Substack study](/images/projects/word-cloud.png)
+
+- A study and website investigating the use of AI text generation on Substack.
+- **Dates:** November 2026
+- **Technologies:** Substack API, Python, Claude Code
+- **GitHub:** [Epistemic-Technology/substack-pangram](https://github.com/Epistemic-Technology/substack-pangram)
+- This is a companion site to my Substack post ["A randomized study of AI use on Substack"](https://mikethicke.substack.com/p/a-randomized-study-of-ai-use-on-substack)
+
+### Machine Minds Study
+
+![Citation network from Machine Minds study](/images/projects/machine-minds-citation-network.png)
+
+- A study and website surveying posts on Substack that discuss machine cognition and consciousness.
+- **Dates:** October 2026
+- **Technologies:** Substack API, Jev, Brave search API, Substack, Python, Claude Code
+- **GitHub:** [Epistemic-Technology/mc-lit-review](https://github.com/Epistemic-Technology/mc-lit-review)
+- This is a companion site to my Substack post ["I analyzed four thousand Substack posts about machine minds
+I analyzed four thousand Substack posts about machine minds"](https://mikethicke.substack.com/p/i-analyzed-four-thousand-substack)
+- From a technical perspective, the most interesting part of this project was experimenting with Typesafe's [Jev](https://typesafe.ai/), a fast and inexpensive classifier. I also used Brave's search API for building the study's corpus.
+
 ### Epistemic Technology Website
 
 ![Screenshot of the Epistemic Technology homepage showing hero image and mission statement](/images/projects/epistemic-technology-home.png)
@@ -66,6 +88,15 @@ draft: false
 ## Other Projects
 
 *Projects I've worked on beyond Epistemic Technology*
+
+### Appalachian Mountain Club Containerization
+
+![The AMC containerized architecture on Amazon Web Services](/images/projects/amc-architecture.png)
+
+- Modernizing and containerizing the [Appalachian Mountain Club's](https://www.outdoors.org) WordPress application.
+- **Dates:** November 2025 - August 2026
+- **Technologies:** Docker, WordPress, Bitbucket pipelines, Jira, AWS Elastic Container Service (ECS), AWS Elastic Container Registry (ECR), AWS Cloudfront, AWS Secrets Manager, AWS Simple Email Service (SES)
+- The goals of this project were to moderize the infrastructure and backend developer workflow for AMC's WordPress website. Previously it ran on a bare EC2 instance with Red Hat Linux and Apache2. I migrated the site to a WordPress Bedrock structure, containerized it, and instituted a CI/CD workflow where deployments are triggered by pushing to staging or production branches. Additionally, the developer workflow is integrated with Bitbucket and Jira, so that, for example, the codebase is periodically scanned for security vulnerabilites and outdated dependencies and Jira stories are automatically created to address any that are found.
 
 ### Knowledge Commons Search
 

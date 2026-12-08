@@ -22,7 +22,7 @@ In addition to standard web and application development processes and technologi
 
 ## Consulting
 
-We have experience helping organizatins and teams think about how to adapt to or work with AI technologies. We have:
+We have experience helping organizations and teams think about how to adapt to or work with AI technologies. We have:
 
 - Assisted an ethical lending startup plan their machine learning strategy.
 - Helped an ed tech team develop a grant application to develop an accessibility-focused, AI-enabled application.
