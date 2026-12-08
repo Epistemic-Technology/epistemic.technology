@@ -9,7 +9,7 @@ COPY site/ ./site/
 WORKDIR /app/site
 
 # Build Hugo site
-ARG HUGO_PARAMS_formSubmitEndpoint=http://localhost:8080/
+ARG HUGO_PARAMS_formSubmitEndpoint=http://localhost:8888/
 ARG HUGO_PARAMS_subscribeConfirmEndpoint=http://localhost:8081/confirm
 ARG HUGO_PARAMS_subscribeSubmitEndpoint=http://localhost:8081/signup
 RUN hugo build

@@ -1,0 +1,22 @@
+# standup.toml — how to look at this project. Read every weekday morning by ~/projects/et/standup
+# for the "See for yourself" callout in the stand-up note. Maintained by this project's agent.
+
+[preview]
+url = "http://localhost:8080"              # the `site` service in compose.yaml
+start = "[ -f .env ] || touch .env; docker compose up -d --build site"   # compose insists on .env (gitignored); an empty one is fine for the site
+ready_seconds = 300                        # the Hugo image build can take a few minutes
+tailscale = 443                            # https://mike-gmktec.tailc45e13.ts.net/
+
+[[screenshot]]
+name = "home"
+path = "/"
+
+[[screenshot]]
+name = "blog"
+path = "/blog/"
+
+[[probe]]
+name = "services"
+command = "docker compose ps --format '{{.Service}}:{{.State}}' | tr '\n' ' '"
+timeout = 60
+lines = 1

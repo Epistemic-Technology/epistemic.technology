@@ -30,10 +30,7 @@ const TerminalButton: Component<TerminalButtonProps> = (props) => {
         <img
           src={terminalIcon}
           alt="Terminal"
-          class="w-6 h-6 terminal-icon"
-          style={{
-            filter: "invert(1)",
-          }}
+          class="w-6 h-6 terminal-icon dark:invert"
         />
       </button>
     </div>

@@ -6,6 +6,7 @@ import (
 	"log"
 	"net/http"
 	"os"
+	"strings"
 
 	"github.com/Epistemic-Technology/epistemic.technology/contact-backend/internal/email"
 )
@@ -15,10 +16,34 @@ type Response struct {
 	Message string `json:"message"`
 }
 
+func allowedOrigins() []string {
+	var origins []string
+	for _, o := range strings.Split(os.Getenv("ALLOWED_ORIGIN"), ",") {
+		if o = strings.TrimSpace(o); o != "" {
+			origins = append(origins, o)
+		}
+	}
+	return origins
+}
+
+func matchOrigin(requestOrigin string) string {
+	origins := allowedOrigins()
+	for _, o := range origins {
+		if o == "*" || strings.EqualFold(o, requestOrigin) {
+			return o
+		}
+	}
+	if len(origins) > 0 {
+		return origins[0]
+	}
+	return ""
+}
+
 func handleContact(w http.ResponseWriter, r *http.Request) {
-	w.Header().Set("Access-Control-Allow-Origin", os.Getenv("ALLOWED_ORIGIN"))
+	w.Header().Set("Access-Control-Allow-Origin", matchOrigin(r.Header.Get("Origin")))
 	w.Header().Set("Access-Control-Allow-Methods", "POST, OPTIONS")
 	w.Header().Set("Access-Control-Allow-Headers", "Content-Type")
+	w.Header().Add("Vary", "Origin")
 
 	if r.Method == http.MethodOptions {
 		w.WriteHeader(http.StatusOK)
@@ -68,7 +93,7 @@ func sendJSONResponse(w http.ResponseWriter, status int, data interface{}) {
 
 func main() {
 	if os.Getenv("ALLOWED_ORIGIN") == "" {
-		os.Setenv("ALLOWED_ORIGIN", "http://localhost:1313")
+		os.Setenv("ALLOWED_ORIGIN", "http://localhost:1313,http://localhost:8080")
 	}
 	if os.Getenv("PORT") == "" {
 		os.Setenv("PORT", "8080")

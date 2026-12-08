@@ -16,6 +16,6 @@ theme = 'ETBASIC'
       unsafe = true  # This allows raw HTML
 
 [params]
-  formSubmitEndpoint = "http://localhost:8080/" 
+  formSubmitEndpoint = "http://localhost:8888/"
   subscribeSubmitEndpoint = "http://localhost:8081/signup"
   subscribeConfirmEndpoint = "http://localhost:8081/confirm"

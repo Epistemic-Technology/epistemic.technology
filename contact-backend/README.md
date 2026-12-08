@@ -31,7 +31,7 @@ The service supports two email providers. You must configure at least one:
 ### Optional Environment Variables
 
 - `EMAIL_PROVIDER` - Explicitly set email provider ("sendgrid" or "mailgun"). If not set, the service will auto-detect based on available API keys, preferring SendGrid if both are available.
-- `ALLOWED_ORIGIN` - Domain allowed for CORS (Cross-Origin Resource Sharing). Defaults to "http://localhost:1313" if not specified.
+- `ALLOWED_ORIGIN` - Origin(s) allowed for CORS (Cross-Origin Resource Sharing). Accepts a comma-separated list, e.g. `https://epistemic.technology,https://site-staging.up.railway.app`; the matching origin is echoed back. Defaults to "http://localhost:1313,http://localhost:8080" if not specified.
 - `PORT` - Port on which the server will listen. Defaults to 8080 if not specified.
 
 ## Provider Selection Logic
