@@ -23,7 +23,7 @@ draft: false
 
 ### Machine Minds Study
 
-![Citation network from Machine Minds study](/images/projects/machine-minds-citation-network.png)
+![Citation network from Machine Minds study](/images/projects/machine-minds-network.png)
 
 - A study and website surveying posts on Substack that discuss machine cognition and consciousness.
 - **Dates:** October 2026
