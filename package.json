@@ -1,0 +1,14 @@
+{
+  "name": "epistemic-technology-site",
+  "private": true,
+  "description": "Build of the static epistemic.technology site (Hugo + chatbot frontend) for Railway Websites. No start script on purpose: the output is served from Railway's CDN with no container.",
+  "engines": {
+    "node": ">=24"
+  },
+  "scripts": {
+    "build": "sh ./build.sh"
+  },
+  "devDependencies": {
+    "hugo-extended": "0.165.0"
+  }
+}

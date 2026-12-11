@@ -94,16 +94,32 @@ This will build and start all services according to the configuration in `compos
 
 ### Deployment
 
-Production runs on [Railway](https://railway.com/) (project `epistemic.technology`). Each component is a separate Railway service built from its Dockerfile off the `production` branch:
+Production runs on [Railway](https://railway.com/) (project `epistemic.technology`), deploying from the `production` branch.
 
-| Service           | Domain                                  |
-|-------------------|-----------------------------------------|
-| `site`            | https://epistemic.technology            |
-| `contact-backend` | https://contact.epistemic.technology    |
-| `blog-signup`     | https://subscription.epistemic.technology |
-| `chatbot-backend` | https://chatbot.epistemic.technology    |
+The static site is a [Railway Website](https://docs.railway.com/websites): Railway builds the repo with Railpack, runs `npm run build` (see [`build.sh`](build.sh)), and publishes `site/public` to its CDN. No container runs for the site, and static hosting is free. The three Go backends are ordinary container services built from their Dockerfiles.
 
-The `site` service receives the backend URLs as Docker build arguments (`HUGO_PARAMS_*` and `VITE_API_URL`) from its Railway variables.
+| Service           | Type      | Domain                                    |
+|-------------------|-----------|-------------------------------------------|
+| `site`            | Website   | https://epistemic.technology              |
+| `contact-backend` | Container | https://contact.epistemic.technology      |
+| `blog-signup`     | Container | https://subscription.epistemic.technology |
+| `chatbot-backend` | Container | https://chatbot.epistemic.technology      |
+
+Website service settings for `site`:
+
+- **Source**: this repo, branch `production`, root directory `/`
+- **Output directory**: `site/public`
+- **Variables** (read at build time): `HUGO_PARAMS_formSubmitEndpoint`, `HUGO_PARAMS_subscribeSubmitEndpoint`, `HUGO_PARAMS_subscribeConfirmEndpoint`, `VITE_API_URL`, `VITE_FILEPATH_BASE_DIR`
+- Routing rules (trailing-slash redirects, cache headers) live in [`vercel.json`](vercel.json), which Railway reads from the repo root.
+
+To build the static site locally the same way Railway does:
+
+```bash
+npm install          # installs a pinned Hugo via the hugo-extended npm package
+npm run build        # -> site/public
+```
+
+[`site/Dockerfile`](site/Dockerfile) still builds an nginx image serving the same output; it is used by `compose.yaml` for local development.
 
 ### Development
 

@@ -4,17 +4,17 @@ This is the main website for Epistemic Technology, built using Hugo static site 
 
 ## Architecture
 
-The site is built with [Hugo](https://gohugo.io/) and uses a custom theme (ETBASIC). It's designed to be served as a static site via NGINX, with several backend services providing dynamic functionality:
+The site is built with [Hugo](https://gohugo.io/) and uses a custom theme (ETBASIC). In production it is served as a static [Railway Website](https://docs.railway.com/websites) straight from Railway's CDN (see the root [README](../README.md#deployment)); locally, `compose.yaml` serves it with NGINX. Several backend services provide dynamic functionality:
 
 - Contact form submissions are handled by the [contact-backend](../contact-backend/README.md)
 - Blog subscriptions are processed by the [blog-signup](../blog-signup/README.md) service
 - Interactive chat functionality is provided by the [chatbot-frontend](../chatbot-frontend/README.md) and [chatbot-backend](../chatbot-backend/README.md)
 
-The site is containerized using Docker.
+The production build is `npm run build` at the repo root (see [`build.sh`](../build.sh)), which produces `site/public`. The Docker image is for local development.
 
 ## Build Parameters
 
-The site build process accepts several build arguments to configure API endpoints:
+The build reads these environment variables (Docker build args in the local image, Railway variables in production) to configure API endpoints:
 
 - `HUGO_PARAMS_formSubmitEndpoint` - Endpoint for the contact form API
 - `HUGO_PARAMS_subscribeSubmitEndpoint` - Endpoint for the blog subscription signup API
@@ -24,7 +24,7 @@ The site build process accepts several build arguments to configure API endpoint
 
 ## Running
 
-The site is expected to be run through Docker, which handles building both the Hugo site and the chatbot frontend, then combines them into a single NGINX-served container.
+For a local copy of the whole stack, use Docker, which builds both the Hugo site and the chatbot frontend and serves them from a single NGINX container.
 
 ```bash
 docker build -t epistemic-site \

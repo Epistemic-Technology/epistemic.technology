@@ -30,6 +30,10 @@ go.work.sum
 .env
 public/
 /site/public
+
+# Node (root build + chatbot-frontend)
+node_modules/
+/chatbot-frontend/dist
 sendgrid.env
 
 # macOS system files
