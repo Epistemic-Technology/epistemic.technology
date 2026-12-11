@@ -1,0 +1,4 @@
+# Railway Websites routing rules (Netlify-style). Non-forced rules only apply
+# when no file matches, so this sends unknown paths to the Hugo 404 page with a
+# real 404 status instead of the SPA index.html fallback.
+/* /404.html 404
