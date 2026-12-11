@@ -48,3 +48,6 @@ sendgrid.env
 
 # Ignore VSCode files
 .vscode/
+
+# Railway Websites header rules (no dot in the name, so the allowlist above would skip it)
+!/site/static/_headers

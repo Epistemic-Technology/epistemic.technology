@@ -110,7 +110,8 @@ Website service settings for `site`:
 - **Source**: this repo, branch `production`, root directory `/`
 - **Output directory**: `site/public`
 - **Variables** (read at build time): `HUGO_PARAMS_formSubmitEndpoint`, `HUGO_PARAMS_subscribeSubmitEndpoint`, `HUGO_PARAMS_subscribeConfirmEndpoint`, `VITE_API_URL`, `VITE_FILEPATH_BASE_DIR`
-- Routing rules (trailing-slash redirects, cache headers) live in [`vercel.json`](vercel.json), which Railway reads from the repo root.
+- **Fallback file**: leave empty, so unknown paths get the Hugo-generated `404.html`
+- Trailing-slash redirects come from [`vercel.json`](vercel.json) at the repo root; cache headers come from [`site/static/_headers`](site/static/_headers), which Hugo copies into the output.
 
 To build the static site locally the same way Railway does:
 
