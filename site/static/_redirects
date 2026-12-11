@@ -2,3 +2,16 @@
 # when no file matches, so this sends unknown paths to the Hugo 404 page with a
 # real 404 status instead of the SPA index.html fallback.
 /* /404.html 404
+
+# Common feed URLs people and feed readers guess. The real feed is Hugo's
+# /index.xml, which carries only blog posts (see site/layouts/rss.xml).
+/feed          /index.xml 301
+/feed/         /index.xml 301
+/feed.xml      /index.xml 301
+/rss           /index.xml 301
+/rss/          /index.xml 301
+/rss.xml       /index.xml 301
+/blog/feed     /index.xml 301
+/blog/feed/    /index.xml 301
+/blog/feed.xml /index.xml 301
+/blog/rss.xml  /index.xml 301

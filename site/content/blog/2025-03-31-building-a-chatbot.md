@@ -5,7 +5,7 @@ date: 2025-03-31
 draft: false
 ---
 
-Last week I released a chatbot powered by retrieval-augmented generation (RAG) for the Epistemic Technology site. Along with it, I published a [high-level overview](../about-our-chatbot.md) of it intended for a general audience. In this post I dive more deeply into the engineering of the chatbot, for those who are pursuing similar experiments.
+Last week I released a chatbot powered by retrieval-augmented generation (RAG) for the Epistemic Technology site. Along with it, I published a [high-level overview](/about-our-chatbot/) of it intended for a general audience. In this post I dive more deeply into the engineering of the chatbot, for those who are pursuing similar experiments.
 
 All of the code for the chatbot is available in the [Epistemic Technology GitHub](https://github.com/Epistemic-Technology/epistemic.technology/).
 
