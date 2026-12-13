@@ -9,7 +9,7 @@
         {{ if not $icon }}
             {{ errorf "Could not find icon file: %s" $iconFile }}
         {{ end }}
-        <a href="{{ $url }}" class="social-link" target="_blank" rel="noopener noreferrer">
+        <a href="{{ $url }}" class="social-link" aria-label="{{ $url }}" target="_blank" rel="noopener noreferrer">
             {{ $icon.Content | safeHTML }}
         </a>
     {{ end }}

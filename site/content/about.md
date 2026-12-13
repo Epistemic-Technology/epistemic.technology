@@ -11,6 +11,8 @@ draft: false
 {{< socials
     "https://www.linkedin.com/in/mike-thicke-38aa92303/" "linkedin.svg"
     "https://www.github.com/mikethicke" "github.svg"
+    "https://mikethicke.substack.com/" "substack.svg"
+    "https://mikethicke.com/" "mikethicke.svg"
 >}}
 
 Epistemic Technology was founded in 2025 by Mike Thicke. Mike is a software developer and philosopher of science. He lives in Kingston, New York with his wife and three school-age children.
@@ -28,7 +30,3 @@ As a father of three young children, a son of a Montessori educator, and a forme
 Mike was tech lead for the Knowledge Commons project with Mesh Research at Michigan State University from 2021-2024, where he led a small team developing technology for open research. He still works with them as a part-time developer.
 
 Mike is experienced with development in Go, PHP (WordPress and Laravel), React, SolidJS, Typescript, and Python. He has administered AWS services extensively, and is proficient with standard development tools and processes including git, CI/CD, Docker, and automated testing.
-
-## The Team
-
-As this is a new endeavor, Mike is currently the sole member of the Epistemic Technology team, but there are plans to grow! If you are interested in collaborating, please [contact us](/contact).
