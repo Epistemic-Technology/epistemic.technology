@@ -14,6 +14,11 @@ export interface TerminalMessageProps {
 export interface Source {
   index?: number;
   Title: string;
+  /** Where the document is published. Set for every indexed document; the
+   *  :about and :contact commands build their sources from a FilePath only. */
+  URL?: string;
+  /** "site" for Epistemic Technology pages, "mikethicke" for mikethicke.com. */
+  Source?: string;
   FilePath: string;
   Author: string;
   ID: number;

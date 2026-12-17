@@ -10,7 +10,7 @@ import UserMessage from "./UserMessage";
 import BotMessage from "./BotMessage";
 import UserInput from "./UserInput";
 import Navbar from "./Navbar";
-import { filePathToURL } from "../utils/siteUtils";
+import { filePathToURL, sourceURL } from "../utils/siteUtils";
 
 const ChatBuffer: Component<{
   id: string;
@@ -159,7 +159,7 @@ const ChatBuffer: Component<{
   const aboutCommand = () => {
     const aboutText = `Joshua is a representative of Epistemic Technology.
 
-    He can answer your questions about us by searching our site for relevant information and summarizing what he finds.
+    He can answer your questions about us by searching our site, along with Mike Thicke's writing and CV on mikethicke.com, for relevant information and summarizing what he finds.
 
     We have asked Joshua to be helpful and professional, and to only answer questions related to what he finds on the site. If you manage to get him off topic, or to say something unbecoming of a representative of Epistemic Technology, please let us know!
 
@@ -200,9 +200,7 @@ const ChatBuffer: Component<{
         ...prev,
         {
           type: "bot",
-          content: `${source.index}: ${source.Title} - ${filePathToURL(
-            source.FilePath
-          )}`,
+          content: `${source.index}: ${source.Title} - ${sourceURL(source)}`,
         },
       ]);
     }
@@ -215,7 +213,7 @@ const ChatBuffer: Component<{
       index < sourcesArray.length &&
       sourcesArray[index].FilePath
     ) {
-      window.location.href = filePathToURL(sourcesArray[index].FilePath);
+      window.location.href = sourceURL(sourcesArray[index]);
     } else {
       setChatHistory((prev) => [
         ...prev,

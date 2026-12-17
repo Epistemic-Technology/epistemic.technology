@@ -2,8 +2,8 @@ package chatbot
 
 import (
 	"fmt"
-	"log"
 	"strconv"
+	"strings"
 
 	"github.com/Epistemic-Technology/epistemic.technology/chatbot-backend/internal/backend"
 )
@@ -28,72 +28,60 @@ func Chat(c *ChatBot, userID int, query string, history string) (response string
 		return "", nil, nil, fmt.Errorf("failed to create embedding: %w", err)
 	}
 
-	// Get similar chunks
 	chunks, err := backend.SimilaritySearch(c.db, queryEmbedding, 5)
 	if err != nil {
 		return "", nil, nil, fmt.Errorf("failed to search for similar chunks: %w", err)
 	}
 
-	// Get response from LLM
-	finalQuery := buildUserQuery(query, history, chunks)
-	response, err = backend.Chat(c.llmClient, finalQuery)
-	if err != nil {
-		return "", nil, nil, fmt.Errorf("failed to get chat response: %w", err)
-	}
-
-	// Get source documents
 	sources, err = backend.DocumentsFromChunks(chunks, c.db)
 	if err != nil {
 		return "", nil, nil, fmt.Errorf("failed to get source documents: %w", err)
 	}
 
+	finalQuery := buildUserQuery(query, history, chunks, sources)
+	response, err = backend.Chat(c.llmClient, finalQuery)
+	if err != nil {
+		return "", nil, nil, fmt.Errorf("failed to get chat response: %w", err)
+	}
+
 	return response, chunks, sources, nil
 }
 
-func buildUserQuery(query string, history string, chunks []backend.Chunk) string {
-	finalQuery := "This is our conversation history: " + history
-	finalQuery += "\n\n"
-	finalQuery += "This is a list of documents that are relevant to the conversation: "
+// buildUserQuery lays out the prompt the system prompt describes: the
+// history, the retrieved passages (each labelled with where it comes from),
+// and the question.
+func buildUserQuery(query string, history string, chunks []backend.Chunk, sources []backend.Document) string {
+	byID := map[int]backend.Document{}
+	for _, doc := range sources {
+		byID[doc.ID] = doc
+	}
+
+	var b strings.Builder
+	b.WriteString("This is our conversation history: " + history + "\n\n")
+	b.WriteString("This is a list of documents that are relevant to the conversation: \n")
 	for _, chunk := range chunks {
-		finalQuery += "Document ID: " + strconv.Itoa(chunk.DocumentID) + "\n"
-		finalQuery += "Document Content: " + chunk.Content + "\n"
-	}
-	finalQuery += "This is the user's query: " + query
-	return finalQuery
-}
-
-func EmbedHugoDirectory(c *ChatBot, directory string) error {
-	log.Println("Embedding Hugo directory: ", directory)
-	docs, err := backend.HugoDirectoryToDocuments(directory, true)
-	if err != nil {
-		return fmt.Errorf("failed to convert directory to documents: %w", err)
-	}
-	log.Println("Converted directory to documents: ", len(docs))
-	
-	user := &backend.User{ID: 1}
-
-	for i, doc := range docs {
-		log.Printf("Processing document %d/%d: %s", i+1, len(docs), doc.Title)
-
-		if err := backend.InsertDocument(c.db, &doc); err != nil {
-			return fmt.Errorf("failed to insert document: %v", err)
-		}
-
-		chunks, err := backend.ChunkDocument(&doc, c.embeddingClient, user, c.db)
-		if err != nil {
-			return fmt.Errorf("error creating chunks: %v", err)
-		}
-
-		log.Printf("Created %d chunks", len(chunks))
-
-		for j, chunk := range chunks {
-			chunk.DocumentID = doc.ID
-			if err := backend.InsertChunk(c.db, &chunk); err != nil {
-				return fmt.Errorf("error inserting chunk %d: %v", j, err)
+		b.WriteString("Document ID: " + strconv.Itoa(chunk.DocumentID) + "\n")
+		if doc, ok := byID[chunk.DocumentID]; ok {
+			b.WriteString("Document Title: " + doc.Title + "\n")
+			b.WriteString("Document Source: " + describeSource(doc) + "\n")
+			if doc.PublicationDate != "" {
+				b.WriteString("Document Date: " + doc.PublicationDate + "\n")
+			}
+			if doc.URL != "" {
+				b.WriteString("Document URL: " + doc.URL + "\n")
 			}
 		}
+		b.WriteString("Document Content: " + chunk.Content + "\n\n")
 	}
-
-	return nil
+	b.WriteString("This is the user's query: " + query)
+	return b.String()
 }
 
+func describeSource(doc backend.Document) string {
+	switch doc.Source {
+	case "mikethicke":
+		return "Mike Thicke's personal site (his writing, publications, and CV)"
+	default:
+		return "the Epistemic Technology website"
+	}
+}

@@ -32,10 +32,10 @@ func TestChunkWithEmbeddings(t *testing.T) {
 	}
 	tempFile.Close()
 	dbPath := tempFile.Name()
-	
+
 	// Clean up after the test
 	defer os.Remove(dbPath)
-	
+
 	// Initialize the database
 	db, err := GetDB(dbPath)
 	if err != nil {

@@ -180,10 +180,22 @@ func TestBuildUserQuery(t *testing.T) {
 		},
 	}
 
+	sources := []backend.Document{
+		{ID: 1, Title: "First", URL: "https://epistemic.technology/first/", Source: "site"},
+		{ID: 2, Title: "Second", URL: "https://mikethicke.substack.com/p/second", Source: "mikethicke", PublicationDate: "2026-01-02"},
+	}
+
 	// Test with empty history
 	query := "What is artificial intelligence?"
 	history := ""
-	result := buildUserQuery(query, history, chunks)
+	result := buildUserQuery(query, history, chunks, sources)
+
+	if !contains(result, "Document Title: First") || !contains(result, "Document URL: https://epistemic.technology/first/") {
+		t.Error("Expected result to label the first document with its title and URL")
+	}
+	if !contains(result, "Document Source: Mike Thicke's personal site") || !contains(result, "Document Date: 2026-01-02") {
+		t.Error("Expected result to label the second document as Mike's writing with its date")
+	}
 
 	// Verify the result contains the expected components
 	if !contains(result, "This is our conversation history: ") {

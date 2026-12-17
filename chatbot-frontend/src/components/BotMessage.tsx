@@ -1,7 +1,7 @@
 import { Component, For, JSX } from "solid-js";
 import { BotMessageProps } from "../types";
 import TerminalMessageWrapper from "./TerminalMessageWrapper";
-import { filePathToURL } from "../utils/siteUtils";
+import { sourceURL } from "../utils/siteUtils";
 
 const BotMessage: Component<BotMessageProps> = (props) => {
   return (
@@ -22,7 +22,7 @@ const BotMessage: Component<BotMessageProps> = (props) => {
                     </span>
                     <a
                       class="!text-blue-300"
-                      href={filePathToURL(source.FilePath)}
+                      href={sourceURL(source)}
                     >
                       {source.Title}
                     </a>

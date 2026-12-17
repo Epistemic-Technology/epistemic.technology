@@ -39,11 +39,21 @@ func Init(db *DB) error {
 			publication_date TEXT,
 			url TEXT,
 			file_path TEXT,
-			hash BLOB
+			hash BLOB,
+			source TEXT
 		);
 	`)
 	if err != nil {
 		return fmt.Errorf("failed to create documents table: %w", err)
+	}
+
+	if err := addColumnIfMissing(db, "documents", "source", "TEXT"); err != nil {
+		return err
+	}
+
+	_, err = db.db.Exec(`CREATE INDEX IF NOT EXISTS documents_url ON documents(url)`)
+	if err != nil {
+		return fmt.Errorf("failed to create documents url index: %w", err)
 	}
 
 	_, err = db.db.Exec(`
@@ -113,10 +123,14 @@ func InsertDocument(db *DB, doc *Document) error {
 	}
 
 	// If document doesn't exist, insert it
-	result, err := db.db.Exec(`
-		INSERT INTO documents (title, content, author, publication_date, url, file_path, hash)
-		VALUES (?, ?, ?, ?, ?, ?, ?)
-	`, doc.Title, doc.Content, doc.Author, doc.PublicationDate, doc.URL, doc.FilePath, doc.Hash)
+	return insertDocumentWith(db.db, doc)
+}
+
+func insertDocumentWith(exec execer, doc *Document) error {
+	result, err := exec.Exec(`
+		INSERT INTO documents (title, content, author, publication_date, url, file_path, hash, source)
+		VALUES (?, ?, ?, ?, ?, ?, ?, ?)
+	`, doc.Title, doc.Content, doc.Author, doc.PublicationDate, doc.URL, doc.FilePath, doc.Hash, doc.Source)
 	if err != nil {
 		return fmt.Errorf("failed to insert document: %w", err)
 	}
@@ -128,14 +142,119 @@ func InsertDocument(db *DB, doc *Document) error {
 	return nil
 }
 
+// GetDocumentByURL returns the document stored for a URL, or a zero Document
+// when there is none.
+func GetDocumentByURL(db *DB, url string) (Document, error) {
+	var doc Document
+	row := db.db.QueryRow(`
+		SELECT id, title, content, author, publication_date, url, file_path, hash, source
+		FROM documents
+		WHERE url = ?
+	`, url)
+	err := row.Scan(&doc.ID, &doc.Title, &doc.Content, &doc.Author, &doc.PublicationDate, &doc.URL, &doc.FilePath, &doc.Hash, &doc.Source)
+	if err != nil {
+		if err == sql.ErrNoRows {
+			return Document{}, nil
+		}
+		return Document{}, fmt.Errorf("failed to get document by url: %w", err)
+	}
+	return doc, nil
+}
+
+// DeleteDocument removes a document with its chunks and their embeddings.
+func DeleteDocument(db *DB, id int) error {
+	tx, err := db.db.Begin()
+	if err != nil {
+		return fmt.Errorf("failed to begin transaction: %w", err)
+	}
+	defer tx.Rollback()
+
+	if err := deleteDocumentWith(tx, id); err != nil {
+		return err
+	}
+	return tx.Commit()
+}
+
+// ReplaceDocument stores a document and its already-embedded chunks in one
+// transaction, removing the document previously stored under oldID (if any)
+// so searches never see the document half-indexed.
+func ReplaceDocument(db *DB, doc *Document, chunks []Chunk, oldID int) error {
+	if doc.Hash == nil {
+		doc.Hash = MakeHash(doc.Content)
+	}
+
+	tx, err := db.db.Begin()
+	if err != nil {
+		return fmt.Errorf("failed to begin transaction: %w", err)
+	}
+	defer tx.Rollback()
+
+	if oldID > 0 {
+		if err := deleteDocumentWith(tx, oldID); err != nil {
+			return err
+		}
+	}
+	if err := insertDocumentWith(tx, doc); err != nil {
+		return err
+	}
+	for i := range chunks {
+		chunks[i].DocumentID = doc.ID
+		if err := insertChunkWith(tx, &chunks[i]); err != nil {
+			return err
+		}
+	}
+	return tx.Commit()
+}
+
+type execer interface {
+	Exec(query string, args ...any) (sql.Result, error)
+}
+
+func deleteDocumentWith(exec execer, id int) error {
+	if _, err := exec.Exec(`DELETE FROM vec_chunks WHERE id IN (SELECT id FROM chunks WHERE document_id = ?)`, id); err != nil {
+		return fmt.Errorf("failed to delete embeddings: %w", err)
+	}
+	if _, err := exec.Exec(`DELETE FROM chunks WHERE document_id = ?`, id); err != nil {
+		return fmt.Errorf("failed to delete chunks: %w", err)
+	}
+	if _, err := exec.Exec(`DELETE FROM documents WHERE id = ?`, id); err != nil {
+		return fmt.Errorf("failed to delete document: %w", err)
+	}
+	return nil
+}
+
+func addColumnIfMissing(db *DB, table, column, typ string) error {
+	rows, err := db.db.Query(fmt.Sprintf("PRAGMA table_info(%s)", table))
+	if err != nil {
+		return fmt.Errorf("failed to read %s columns: %w", table, err)
+	}
+	defer rows.Close()
+	for rows.Next() {
+		var cid int
+		var name, ctype string
+		var notnull, pk int
+		var dflt sql.NullString
+		if err := rows.Scan(&cid, &name, &ctype, &notnull, &dflt, &pk); err != nil {
+			return fmt.Errorf("failed to scan %s columns: %w", table, err)
+		}
+		if name == column {
+			return nil
+		}
+	}
+	if _, err := db.db.Exec(fmt.Sprintf("ALTER TABLE %s ADD COLUMN %s %s", table, column, typ)); err != nil {
+		return fmt.Errorf("failed to add %s.%s: %w", table, column, err)
+	}
+	return nil
+}
+
 func GetDocumentByID(db *DB, id int) (Document, error) {
 	var doc Document
 	row := db.db.QueryRow(`
-		SELECT id, title, content, author, publication_date, url, file_path, hash
+		SELECT id, title, content, author, publication_date, url, file_path, hash, source
 		FROM documents
 		WHERE id = ?
 	`, id)
-	err := row.Scan(&doc.ID, &doc.Title, &doc.Content, &doc.Author, &doc.PublicationDate, &doc.URL, &doc.FilePath, &doc.Hash)
+	err := row.Scan(&doc.ID, &doc.Title, &doc.Content, &doc.Author, &doc.PublicationDate, &doc.URL, &doc.FilePath, &doc.Hash, &doc.Source)
 	if err != nil {
 		return Document{}, fmt.Errorf("failed to get document: %w", err)
 	}
@@ -145,7 +264,7 @@ func GetDocumentByID(db *DB, id int) (Document, error) {
 func GetAllDocuments(db *DB) ([]Document, error) {
 	docs := []Document{}
 	rows, err := db.db.Query(`
-		SELECT id, title, content, author, publication_date, url, file_path, hash
+		SELECT id, title, content, author, publication_date, url, file_path, hash, source
 		FROM documents
 	`)
 	if err != nil {
@@ -155,7 +274,7 @@ func GetAllDocuments(db *DB) ([]Document, error) {
 
 	for rows.Next() {
 		var doc Document
-		err = rows.Scan(&doc.ID, &doc.Title, &doc.Content, &doc.Author, &doc.PublicationDate, &doc.URL, &doc.FilePath, &doc.Hash)
+		err = rows.Scan(&doc.ID, &doc.Title, &doc.Content, &doc.Author, &doc.PublicationDate, &doc.URL, &doc.FilePath, &doc.Hash, &doc.Source)
 		if err != nil {
 			return nil, fmt.Errorf("failed to scan document: %w", err)
 		}
@@ -234,8 +353,11 @@ func GetDocumentChunks(db *DB, docID int) ([]Chunk, error) {
 }
 
 func InsertChunk(db *DB, chunk *Chunk) error {
-	// Insert the chunk into chunks table
-	result, err := db.db.Exec(`
+	return insertChunkWith(db.db, chunk)
+}
+
+func insertChunkWith(exec execer, chunk *Chunk) error {
+	result, err := exec.Exec(`
 		INSERT INTO chunks (document_id, content, hash)
 		VALUES (?, ?, ?)
 	`, chunk.DocumentID, chunk.Content, chunk.Hash)
@@ -248,7 +370,7 @@ func InsertChunk(db *DB, chunk *Chunk) error {
 	if err != nil {
 		return fmt.Errorf("failed to get last insert ID: %w", err)
 	}
-	
+
 	// Update the chunk ID with the database ID
 	chunk.ID = int(lastID)
 
@@ -263,7 +385,7 @@ func InsertChunk(db *DB, chunk *Chunk) error {
 			return fmt.Errorf("failed to serialize embedding: %w", err)
 		}
 
-		_, err = db.db.Exec(`
+		_, err = exec.Exec(`
 			INSERT INTO vec_chunks (id, embedding)
 			VALUES (?, ?)
 		`, lastID, serializedEmbedding)
@@ -323,11 +445,11 @@ func Close(db *DB) error {
 func GetDocumentByHash(db *DB, hash []byte) (Document, error) {
 	var doc Document
 	row := db.db.QueryRow(`
-		SELECT id, title, content, author, publication_date, url, file_path, hash
+		SELECT id, title, content, author, publication_date, url, file_path, hash, source
 		FROM documents
 		WHERE hash = ?
 	`, hash)
-	err := row.Scan(&doc.ID, &doc.Title, &doc.Content, &doc.Author, &doc.PublicationDate, &doc.URL, &doc.FilePath, &doc.Hash)
+	err := row.Scan(&doc.ID, &doc.Title, &doc.Content, &doc.Author, &doc.PublicationDate, &doc.URL, &doc.FilePath, &doc.Hash, &doc.Source)
 	if err != nil {
 		if err == sql.ErrNoRows {
 			return Document{}, nil
@@ -361,17 +483,17 @@ func DocumentHasBeenProcessed(db *DB, hash []byte) (bool, error) {
 	if err != nil {
 		return false, err
 	}
-	
+
 	if !exists {
 		return false, nil
 	}
-	
+
 	// Get document ID
 	doc, err := GetDocumentByHash(db, hash)
 	if err != nil {
 		return false, err
 	}
-	
+
 	// Check if document has chunks
 	var chunkCount int
 	err = db.db.QueryRow(`
@@ -380,6 +502,6 @@ func DocumentHasBeenProcessed(db *DB, hash []byte) (bool, error) {
 	if err != nil {
 		return false, fmt.Errorf("failed to check if document has chunks: %w", err)
 	}
-	
+
 	return chunkCount > 0, nil
 }

@@ -4,13 +4,17 @@ import (
 	"flag"
 	"log"
 	"os"
+	"time"
 
 	"github.com/Epistemic-Technology/epistemic.technology/chatbot-backend/internal/api"
 	"github.com/Epistemic-Technology/epistemic.technology/chatbot-backend/internal/backend"
 	"github.com/Epistemic-Technology/epistemic.technology/chatbot-backend/internal/chatbot"
+	"github.com/Epistemic-Technology/epistemic.technology/chatbot-backend/internal/index"
+	"github.com/Epistemic-Technology/epistemic.technology/chatbot-backend/internal/sources"
 	"github.com/joho/godotenv"
 )
-	func main() {
+
+func main() {
 	err := godotenv.Load(".env")
 	if err != nil {
 		log.Println("Warning: Error loading .env file:", err)
@@ -67,12 +71,38 @@ import (
 		log.Fatalf("Error creating LLM client: %v", err)
 	}
 
-	bot := chatbot.NewChatBot(database, embeddingClient, llmClient)
-
-	err = chatbot.EmbedHugoDirectory(bot, os.Getenv("HUGO_CONTENT_PATH"))
+	indexer := index.New(database, embeddingClient, sources.FromEnv()...)
+	report, err := indexer.Sync()
 	if err != nil {
-		log.Fatalf("Error embedding Hugo directory: %v", err)
+		log.Fatalf("Error building the index: %v", err)
 	}
+	log.Println("Index synced:", report)
+	go resyncEvery(indexer, syncInterval())
 
+	bot := chatbot.NewChatBot(database, embeddingClient, llmClient)
 	api.StartAPI(bot)
+}
+
+func resyncEvery(indexer *index.Indexer, interval time.Duration) {
+	for range time.Tick(interval) {
+		report, err := indexer.Sync()
+		if err != nil {
+			log.Printf("Index sync failed: %v", err)
+			continue
+		}
+		log.Println("Index synced:", report)
+	}
+}
+
+// syncInterval reads SYNC_INTERVAL (a Go duration such as "30m"), defaulting
+// to an hour.
+func syncInterval() time.Duration {
+	if raw := os.Getenv("SYNC_INTERVAL"); raw != "" {
+		interval, err := time.ParseDuration(raw)
+		if err != nil || interval < time.Minute {
+			log.Fatalf("Error: SYNC_INTERVAL must be a duration of at least 1m, got %q", raw)
+		}
+		return interval
+	}
+	return time.Hour
 }

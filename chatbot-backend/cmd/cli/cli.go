@@ -8,6 +8,8 @@ import (
 	"strings"
 
 	"github.com/Epistemic-Technology/epistemic.technology/chatbot-backend/internal/backend"
+	"github.com/Epistemic-Technology/epistemic.technology/chatbot-backend/internal/index"
+	"github.com/Epistemic-Technology/epistemic.technology/chatbot-backend/internal/sources"
 	"github.com/joho/godotenv"
 )
 
@@ -23,6 +25,8 @@ func main() {
 	}
 
 	switch os.Args[1] {
+	case "sync":
+		syncIndex(os.Args[2:])
 	case "embed-hugo-directory":
 		embedHugoDirectory(os.Args[2:])
 	case "embed-hugo-file":
@@ -46,6 +50,7 @@ func main() {
 
 func printUsage() {
 	fmt.Println("Usage:")
+	fmt.Println("  cli sync [--db=<path>]    (reconciles the index with HUGO_CONTENT_PATH and, if configured, mikethicke.com)")
 	fmt.Println("  cli embed-hugo-directory <directory> [--recursive] [--db=<path>]")
 	fmt.Println("  cli embed-hugo-file <file> [--db=<path>]")
 	fmt.Println("  cli list-documents [--db=<path>]")
@@ -85,6 +90,30 @@ func getDBPath(args []string) string {
 		}
 	}
 	return dbPath
+}
+
+func syncIndex(args []string) {
+	dbPath := getDBPath(args)
+	if os.Getenv("HUGO_CONTENT_PATH") == "" {
+		log.Fatal("Error: HUGO_CONTENT_PATH must be set")
+	}
+
+	database, err := backend.GetDB(dbPath)
+	if err != nil {
+		log.Fatalf("Error connecting to database: %v", err)
+	}
+	defer backend.Close(database)
+
+	embeddingClient, err := backend.NewEmbeddingClient()
+	if err != nil {
+		log.Fatalf("Error creating embeddings client: %v", err)
+	}
+
+	report, err := index.New(database, embeddingClient, sources.FromEnv()...).Sync()
+	if err != nil {
+		log.Fatalf("Error syncing index: %v", err)
+	}
+	fmt.Println("Index synced:", report)
 }
 
 func embedHugoDirectory(args []string) {

@@ -80,6 +80,9 @@ SUPPORT_EMAIL=support@example.com
 OPENAI_API_KEY=your-openai-api-key
 DATABASE_PATH=/app/data/chatbot.db
 HUGO_CONTENT_PATH=/app/site/content
+# Optional: also index Mike's writing and CV from mikethicke.com
+MIKETHICKE_EXPORT_URL=https://mikethicke.com/export
+MIKETHICKE_EXPORT_KEY=shared-secret-matching-EXPORT_KEY-on-mikethicke.com
 ```
 
 ### Running the Application
@@ -104,6 +107,8 @@ The static site is a [Railway Website](https://docs.railway.com/websites): Railw
 | `contact-backend` | Container | https://contact.epistemic.technology      |
 | `blog-signup`     | Container | https://subscription.epistemic.technology |
 | `chatbot-backend` | Container | https://chatbot.epistemic.technology      |
+
+The `chatbot-backend` service deploys from `production` too, with watch paths on `chatbot-backend/**` and `site/content/**`, so a content change rebuilds the chatbot's index. The chatbot also re-syncs its index every hour, which is how it picks up new writing from mikethicke.com between deploys (see [chatbot-backend/README.md](chatbot-backend/README.md)).
 
 Website service settings for `site`:
 
